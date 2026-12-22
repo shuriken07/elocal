@@ -6,6 +6,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { Avatar } from "@/components/Avatar";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { BookingForm } from "@/components/BookingForm";
+import { StartChatButton } from "@/components/StartChatButton";
 import { formatMoney } from "@/lib/format";
 import type { LocalProfile, Profile } from "@/lib/types/database";
 
@@ -182,13 +183,16 @@ export default async function LocalProfilePage({
                   Edit your listing
                 </Link>
               ) : user ? (
-                <BookingForm
-                  travellerId={user.id}
-                  localId={profile.id}
-                  hourlyRateCents={local.hourly_rate_cents}
-                  currency={local.currency}
-                  isActive={local.is_active}
-                />
+                <div className="space-y-4">
+                  <StartChatButton otherUserId={profile.id} />
+                  <BookingForm
+                    travellerId={user.id}
+                    localId={profile.id}
+                    hourlyRateCents={local.hourly_rate_cents}
+                    currency={local.currency}
+                    isActive={local.is_active}
+                  />
+                </div>
               ) : (
                 <Link
                   href={`/login?next=/locals/${profile.id}`}

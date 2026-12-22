@@ -6,6 +6,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { Avatar } from "@/components/Avatar";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { BookingActions } from "@/components/BookingActions";
+import { StartChatButton } from "@/components/StartChatButton";
 import { BOOKING_STATUS_META } from "@/lib/booking";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Booking, Profile } from "@/lib/types/database";
@@ -152,11 +153,17 @@ export default async function BookingDetailPage({
           </div>
         )}
 
-        <div className="pt-2">
+        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <BookingActions
             bookingId={booking.id}
             status={booking.status}
             role={role}
+          />
+          <StartChatButton
+            otherUserId={other.id}
+            bookingId={booking.id}
+            label={`Message ${other.display_name.split(" ")[0]}`}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--color-brand)] px-5 py-2 text-sm font-semibold text-[var(--color-brand)] hover:bg-[var(--color-brand-soft)] transition-colors disabled:opacity-50"
           />
         </div>
       </div>
