@@ -5,6 +5,7 @@ import { Globe, MapPin, Star } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { Avatar } from "@/components/Avatar";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { BookingForm } from "@/components/BookingForm";
 import { formatMoney } from "@/lib/format";
 import type { LocalProfile, Profile } from "@/lib/types/database";
 
@@ -180,10 +181,21 @@ export default async function LocalProfilePage({
                 >
                   Edit your listing
                 </Link>
+              ) : user ? (
+                <BookingForm
+                  travellerId={user.id}
+                  localId={profile.id}
+                  hourlyRateCents={local.hourly_rate_cents}
+                  currency={local.currency}
+                  isActive={local.is_active}
+                />
               ) : (
-                <p className="text-sm text-[var(--color-muted)]">
-                  Direct booking and real-time chat connect in the next stages.
-                </p>
+                <Link
+                  href={`/login?next=/locals/${profile.id}`}
+                  className="block w-full text-center rounded-full bg-[var(--color-brand)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brand-hover)] transition-colors"
+                >
+                  Log in to book or chat
+                </Link>
               )}
             </>
           ) : (
