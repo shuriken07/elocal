@@ -6,7 +6,12 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { Avatar } from "@/components/Avatar";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { ProfileEditor } from "@/components/ProfileEditor";
-import type { LocalProfile, Profile } from "@/lib/types/database";
+import { VerificationRequestCard } from "@/components/VerificationRequestCard";
+import type {
+  LocalProfile,
+  Profile,
+  VerificationRequest,
+} from "@/lib/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -37,17 +42,29 @@ export default async function ProfilePage() {
     redirect("/login?next=/profile");
   }
 
-  const [{ data: profileData }, { data: localData }] = await Promise.all([
+  const [
+    { data: profileData },
+    { data: localData },
+    { data: latestRequestData },
+  ] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     supabase
       .from("local_profiles")
       .select("*")
       .eq("user_id", user.id)
       .maybeSingle(),
+    supabase
+      .from("verification_requests")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const profile = profileData as Profile | null;
   const localProfile = localData as LocalProfile | null;
+  const latestRequest = (latestRequestData ?? null) as VerificationRequest | null;
 
   if (!profile) {
     return (
@@ -103,6 +120,13 @@ export default async function ProfilePage() {
         userId={user.id}
         initialProfile={profile}
         initialLocal={localProfile}
+      />
+
+      <VerificationRequestCard
+        userId={user.id}
+        isVerified={profile.is_verified}
+        verifiedAt={profile.verified_at}
+        latestRequest={latestRequest}
       />
     </div>
   );
