@@ -202,7 +202,7 @@ export function ProfileEditor({
     }
   }
 
-  async function handleSaveLocal(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSavAskly(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLocalMsg(null);
 
@@ -396,7 +396,7 @@ export function ProfileEditor({
 
       {/* Local Host Listing Form */}
       <form
-        onSubmit={handleSaveLocal}
+        onSubmit={handleSavAskly}
         className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 space-y-5"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
