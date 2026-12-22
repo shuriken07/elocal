@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+export const dynamic = "force-dynamic";
 import { MapPin, MessageCircle, ShieldCheck, Star } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
