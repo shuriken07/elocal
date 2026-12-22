@@ -1,4 +1,4 @@
-# elocal
+# Askly
 
 Find, chat with, and book trusted locals in cities around the world.
 

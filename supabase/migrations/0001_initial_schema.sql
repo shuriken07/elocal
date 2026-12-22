@@ -1,4 +1,4 @@
--- elocal initial database schema
+-- Askly initial database schema
 -- Enables Row Level Security (RLS) on every table with defense-in-depth triggers
 -- and column-level privileges so users only see their own bookings/messages
 -- and nobody can mark themselves verified.

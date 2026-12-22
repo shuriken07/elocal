@@ -1,5 +1,5 @@
 /**
- * End-to-end two-account + outsider + admin verification script for elocal.
+ * End-to-end two-account + outsider + admin verification script for Askly.
  *
  * Usage:
  *   node --env-file=.env.local scripts/verify-rls.mjs
@@ -32,7 +32,7 @@ function makeUserClient() {
 }
 
 async function createTempUser(label) {
-  const email = `elocal-test-${label}-${Date.now()}-${Math.floor(Math.random() * 1e5)}@example.com`;
+  const email = `askly-test-${label}-${Date.now()}-${Math.floor(Math.random() * 1e5)}@example.com`;
   const password = `TestPass!${Math.floor(Math.random() * 1e9)}`;
   const { data, error } = await adminClient.auth.admin.createUser({
     email,

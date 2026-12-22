@@ -1,9 +1,9 @@
 export const siteConfig = {
-  name: "elocal",
+  name: "Askly",
   tagline: "Meet locals who know the city best.",
   description:
     "Find, chat with, and book trusted locals in cities around the world.",
-  supportEmail: "hello@elocal.example",
+  supportEmail: "hello@askly.example",
   nav: [
     { label: "Find locals", href: "/search" },
     { label: "Bookings", href: "/bookings" },
