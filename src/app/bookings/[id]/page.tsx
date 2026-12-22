@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Calendar, Users } from "lucide-react";
+import { Calendar, Star, Users } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { Avatar } from "@/components/Avatar";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { BookingActions } from "@/components/BookingActions";
 import { StartChatButton } from "@/components/StartChatButton";
+import { ReviewForm } from "@/components/ReviewForm";
 import { BOOKING_STATUS_META } from "@/lib/booking";
 import { formatDateTime, formatMoney } from "@/lib/format";
-import type { Booking, Profile } from "@/lib/types/database";
+import type { Booking, Profile, Review } from "@/lib/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,14 @@ export default async function BookingDetailPage({
   if (!booking) {
     notFound();
   }
+
+  const { data: reviewData } = await supabase
+    .from("reviews")
+    .select("*")
+    .eq("booking_id", booking.id)
+    .maybeSingle();
+
+  const existingReview = (reviewData ?? null) as Review | null;
 
   const role: "traveller" | "local" =
     booking.traveller_id === user.id ? "traveller" : "local";
@@ -167,6 +176,43 @@ export default async function BookingDetailPage({
           />
         </div>
       </div>
+
+      {booking.status === "completed" && role === "traveller" && (
+        <ReviewForm
+          bookingId={booking.id}
+          reviewerId={user.id}
+          revieweeId={booking.local_id}
+          revieweeName={booking.local.display_name}
+          existingReview={existingReview}
+        />
+      )}
+
+      {booking.status === "completed" &&
+        role === "local" &&
+        existingReview && (
+          <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 space-y-2">
+            <h2 className="text-base font-semibold">
+              Traveller review from {booking.traveller.display_name}
+            </h2>
+            <div className="inline-flex items-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((v) => (
+                <Star
+                  key={v}
+                  className={`h-4 w-4 ${
+                    v <= existingReview.rating
+                      ? "fill-amber-400 text-amber-400"
+                      : "text-stone-300"
+                  }`}
+                />
+              ))}
+            </div>
+            {existingReview.comment && (
+              <p className="text-sm text-[var(--color-muted)] whitespace-pre-line">
+                {existingReview.comment}
+              </p>
+            )}
+          </div>
+        )}
     </div>
   );
 }

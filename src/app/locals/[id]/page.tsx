@@ -7,6 +7,10 @@ import { Avatar } from "@/components/Avatar";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { BookingForm } from "@/components/BookingForm";
 import { StartChatButton } from "@/components/StartChatButton";
+import {
+  ReviewsList,
+  type ReviewWithReviewer,
+} from "@/components/ReviewsList";
 import { formatMoney } from "@/lib/format";
 import type { LocalProfile, Profile } from "@/lib/types/database";
 
@@ -40,11 +44,21 @@ export default async function LocalProfilePage({
     },
     { data: profileData },
     { data: localData },
+    { data: reviewData },
   ] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
     supabase.from("local_profiles").select("*").eq("user_id", id).maybeSingle(),
+    supabase
+      .from("reviews")
+      .select(
+        "id, booking_id, reviewer_id, reviewee_id, rating, comment, created_at, updated_at, reviewer:profiles!reviews_reviewer_id_fkey(*)"
+      )
+      .eq("reviewee_id", id)
+      .order("created_at", { ascending: false }),
   ]);
+
+  const reviews = (reviewData ?? []) as unknown as ReviewWithReviewer[];
 
   const profile = profileData as Profile | null;
   if (!profile) {
@@ -161,6 +175,8 @@ export default async function LocalProfilePage({
               </div>
             )}
           </div>
+
+          {local && <ReviewsList reviews={reviews} />}
         </div>
 
         <aside className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 space-y-4">
